@@ -659,6 +659,89 @@ local function sServerAuthority()
 	setEndurance(1.0)
 end
 
+-- 0.1.5: per-skill XP multipliers (MultiplierConfig.GlobalToggle = false) need MultiplierConfig.Shout
+local function sbOpt(name) return getSandboxOptions():getOptionByName(name) end
+
+local function sXPConfig()
+	T.scenario = "xpConfig"
+	local pl = p()
+	local opt = sbOpt("MultiplierConfig.Shout")
+	check(opt ~= nil, "getOptionByName(MultiplierConfig.Shout) found")
+	if not opt then return end
+	check(opt:getTableName() == "MultiplierConfig" and opt:getShortName() == "Shout", "table MultiplierConfig, key Shout",
+		tostring(opt:getTableName()) .. "." .. tostring(opt:getShortName()))
+	check(opt:isCustom(), "registered as a mod option")
+	check(near(opt:asConfigOption():getDefaultValue(), 1.0, 0.0001), "default 1.0", opt:asConfigOption():getDefaultValue())
+	check(opt:getPageName() == "ShoutShockwave", "on the ShoutShockwave page", opt:getPageName())
+	local tog, glob = sbOpt("MultiplierConfig.GlobalToggle"), sbOpt("MultiplierConfig.Global")
+	local tog0, glob0, sh0 = tog:getValue(), glob:getValue(), opt:getValue()
+	log("INFO", "save values GlobalToggle", tog0, "Global", glob0, "Shout", sh0)
+
+	tog:setValue(true); glob:setValue(1.0); opt:setValue(1.0)
+	reset(0)
+	local x0 = voiceXP(); shout(); local g1 = voiceXP() - x0
+	check(g1 > 0, "GlobalToggle on, Global 1: shout gives XP", g1)
+
+	tog:setValue(false); opt:setValue(3.0)
+	reset(0)
+	x0 = voiceXP(); shout(); local g3 = voiceXP() - x0
+	check(near(g3, 3 * g1, 0.01 * g1 + 0.0001), "GlobalToggle off, Shout 3: XP x3", g3)
+
+	opt:setValue(0.0)
+	reset(0)
+	x0 = voiceXP(); shout()
+	check(near(voiceXP() - x0, 0, 0.0001), "GlobalToggle off, Shout 0: no XP (per-skill value used)", voiceXP() - x0)
+
+	-- full path: voice 8 next to a zombie, toggle off: Shout and Strength XP, window step reached, no failure
+	opt:setValue(1.0)
+	F().xpFailLogged = {}
+	reset(8, 5, 5)
+	spawnZombie(1, 0, 1.95)
+	waitTicks(2)
+	local s0, st0 = voiceXP(), pl:getXp():getXP(Perks.Strength)
+	F().lastWindows = nil
+	shout()
+	check(voiceXP() - s0 > 0, "toggle off, voice 8 hit: Shout XP", voiceXP() - s0)
+	check(pl:getXp():getXP(Perks.Strength) - st0 > 0, "toggle off, voice 8 hit: Strength XP", pl:getXp():getXP(Perks.Strength) - st0)
+	check(F().lastWindows ~= nil, "window step ran", F().lastWindows)
+	local nFail = 0
+	for _ in pairs(F().xpFailLogged) do nFail = nFail + 1 end
+	check(nFail == 0, "no addXp failure", nFail)
+
+	tog:setValue(tog0); glob:setValue(glob0); opt:setValue(sh0)
+	clearZombies()
+end
+
+-- step level, not in the OnTick coroutine (-debug: pcall misses errors inside events, PITFALLS).
+-- The 0.1.4 failure: per-skill multipliers + a perk with no MultiplierConfig option = Java NPE in AddXP.
+function T.failSafe()
+	T.scenario = "xpFailSafe"
+	local pl = p()
+	local tog = sbOpt("MultiplierConfig.GlobalToggle")
+	local tog0 = tog:getValue()
+	tog:setValue(false)
+	-- documents why the mod checks first: Kahlua's MethodCaller logs a Java exception and returns
+	local okRaw = pcall(addXp, pl, Perks.None, 5)
+	check(okRaw == true, "pcall does not see the Java NPE (logged by the game, call returns)", okRaw)
+	-- guard: perk with no MultiplierConfig option -> skipped, logged once, no NPE
+	F().xpFailLogged = {}
+	local r1 = F().safeAddXp(pl, Perks.None, 5)
+	local r2 = F().safeAddXp(pl, Perks.None, 5)
+	check(r1 == false and r2 == false, "perk without option skipped", tostring(r1) .. " " .. tostring(r2))
+	check(F().xpFailLogged["None"] == true, "logged once (flag set)")
+	-- guard lets Shout through now that the option exists
+	setLevel(Perks.Shout, 0)
+	local x0 = voiceXP()
+	local r3 = F().safeAddXp(pl, Perks.Shout, 5)
+	check(r3 == true and voiceXP() - x0 > 0, "Shout XP given with toggle off", voiceXP() - x0)
+	-- toggle on: no check needed, XP given
+	tog:setValue(true)
+	x0 = voiceXP()
+	local r4 = F().safeAddXp(pl, Perks.Shout, 5)
+	check(r4 == true and voiceXP() - x0 > 0, "Shout XP given with toggle on", voiceXP() - x0)
+	tog:setValue(tog0)
+end
+
 ------------------------------------------------------------------ driver
 
 local function safe(fn, name)
@@ -689,6 +772,7 @@ local function run()
 	sEnduranceSticks()
 	sSpam()
 	sServerAuthority()
+	sXPConfig()
 	reset(0, 5, 5)
 	p():getInventory():clear()
 end
@@ -737,6 +821,18 @@ function T.startChanged()
 	log("start changed scenarios")
 end
 
+-- 0.1.5 XP fix only (rerun after a test-code fix in the same client)
+function T.startXp()
+	T.pass, T.fail = 0, 0
+	T.done = false
+	T.co = coroutine.create(function()
+		sXPConfig()
+		reset(0, 5, 5)
+		T.done = true
+	end)
+	log("start xp scenarios")
+end
+
 function T.start()
 	T.done = false
 	T.co = coroutine.create(function()
@@ -748,6 +844,7 @@ end
 
 function T.poll()
 	if T.done then
+		T.failSafe()
 		protect(false)
 		log("RESULT pass=" .. tostring(T.pass) .. " fail=" .. tostring(T.fail))
 		if PZTest and PZTest.log then PZTest.log("SFXTest done pass=" .. T.pass .. " fail=" .. T.fail) end

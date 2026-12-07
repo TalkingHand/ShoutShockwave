@@ -69,3 +69,13 @@ option ShoutShockwave.WindowRange
     page = ShoutShockwave,
     translation = ShoutShockwave_WindowRange,
 }
+
+option MultiplierConfig.Shout
+{
+    type = double,
+    default = 1.0,
+    min = 0.0,
+    max = 1000.0,
+    page = ShoutShockwave,
+    translation = ShoutShockwave_XpMultiplier,
+}

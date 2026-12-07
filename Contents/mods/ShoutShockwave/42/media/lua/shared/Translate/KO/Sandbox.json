@@ -15,5 +15,7 @@
     "Sandbox_ShoutShockwave_Windows": "고함: 유리창 깨기",
     "Sandbox_ShoutShockwave_Windows_tooltip": "외침 8레벨부터 고함이 가까운 건물 유리창을 깹니다(소리가 클수록 더 멀리). 차량 유리는 건드리지 않습니다.",
     "Sandbox_ShoutShockwave_WindowRange": "고함 유리창 범위 배율",
-    "Sandbox_ShoutShockwave_WindowRange_tooltip": "고함이 유리창을 깨는 거리에 곱합니다. 1이면 외침 8레벨 고함은 약 13칸, 숙련된 메가폰 고함은 약 20칸 안의 유리창을 모두 깹니다."
+    "Sandbox_ShoutShockwave_WindowRange_tooltip": "고함이 유리창을 깨는 거리에 곱합니다. 1이면 외침 8레벨 고함은 약 13칸, 숙련된 메가폰 고함은 약 20칸 안의 유리창을 모두 깹니다.",
+    "Sandbox_ShoutShockwave_XpMultiplier": "외침 XP 배율",
+    "Sandbox_ShoutShockwave_XpMultiplier_tooltip": "외침 스킬 XP 배율입니다. XP 배율 페이지에서 스킬별 배율을 쓸 때(전체 배율 끔) 바닐라 스킬별 배율처럼 쓰입니다. 이 값이 없으면 그 설정에서 게임이 외침 XP를 줄 수 없습니다. 서버 설정 이름: MultiplierConfig.Shout."
 }

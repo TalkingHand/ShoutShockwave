@@ -15,5 +15,7 @@
     "Sandbox_ShoutShockwave_Windows": "Shout: break windows",
     "Sandbox_ShoutShockwave_Windows_tooltip": "From Shout level 8, shouts break nearby building windows (the louder, the further). Vehicle windows are never affected.",
     "Sandbox_ShoutShockwave_WindowRange": "Shout window range multiplier",
-    "Sandbox_ShoutShockwave_WindowRange_tooltip": "Multiplies how far shouts break windows. At 1, a Shout level 8 shout breaks every window within about 13 tiles; a skilled megaphone shout, about 20 tiles."
+    "Sandbox_ShoutShockwave_WindowRange_tooltip": "Multiplies how far shouts break windows. At 1, a Shout level 8 shout breaks every window within about 13 tiles; a skilled megaphone shout, about 20 tiles.",
+    "Sandbox_ShoutShockwave_XpMultiplier": "Shout XP multiplier",
+    "Sandbox_ShoutShockwave_XpMultiplier_tooltip": "Shout skill XP multiplier, used when the XP Multipliers page is set to per-skill multipliers (global toggle off), the same as the vanilla per-skill options. Without it the game cannot give Shout XP in that mode. Server key: MultiplierConfig.Shout."
 }

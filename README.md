@@ -8,10 +8,10 @@ Project Zomboid Build 42 mod. Your shout becomes a weapon: train the new **Shout
 - **Louder shout, bigger blast.** Strength and Shout raise loudness; a megaphone, whistle or harmonica raise it as in vanilla. Strength of the blast = loudness ÷ distance, adjusted for zombie health (tough zombies resist). Distance follows vanilla sound: a floor counts as 3 tiles, another room ×1.2 and indoors↔outdoors ×1.68 on the squared distance (walls themselves are not checked, as in vanilla).
 - **Windows.** From level 8 the blast breaks nearby building windows (vanilla smash: sound and alarms). Boarded and open windows are spared; vehicle windows are never touched.
 - **Endurance, no cooldown.** Each shout costs endurance (less with Fitness and Shout level); tired shouts are quieter and weaker, down to half loudness at zero endurance, where vanilla exhaustion penalties apply. In multiplayer the server spends the endurance and sends the value back (0.1.3; before, the server's once-a-second stats sync refilled it and shouts could be spammed).
-- **XP.** Shouting alone trains Shout to level 2; after that XP comes from affected zombies (capped per shout). Knockdowns give a little Strength XP.
+- **XP.** Shouting alone trains Shout to level 2; after that XP comes from affected zombies (capped per shout). Knockdowns give a little Strength XP. Servers with per-skill XP multipliers (`MultiplierConfig.GlobalToggle = false`) use the mod's `MultiplierConfig.Shout` option (0.1.5; before, the game failed on the missing option and gave no Shout XP).
 - **Effects.** Ground shockwave ring that grows with level, dust on knocked-down zombies (level 8+), low rumble (level 4+). Ring and dust can be turned off in Mod Options.
 
-Sandbox options: stagger / knockdown / daze / damage / windows on-off, damage multiplier, endurance cost multiplier, window range multiplier.
+Sandbox options: stagger / knockdown / daze / damage / windows on-off, damage multiplier, endurance cost multiplier, window range multiplier, Shout XP multiplier (`MultiplierConfig.Shout`, only used with per-skill XP multipliers).
 
 ## Install
 

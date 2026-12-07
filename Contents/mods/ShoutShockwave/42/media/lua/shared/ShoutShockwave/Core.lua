@@ -313,9 +313,31 @@ function F.giveXP(player, results, voiceBefore)
 	if fx > F.XP_CAP then fx = F.XP_CAP end
 	if str > F.XP_STR_CAP then str = F.XP_STR_CAP end
 	xp = xp + fx
-	if xp > 0 then addXp(player, Perks.Shout, xp) end
-	if str > 0 then addXp(player, Perks.Strength, str) end
+	-- With per-skill XP multipliers (MultiplierConfig.GlobalToggle = false) vanilla AddXP reads the option
+	-- "MultiplierConfig.<perk>"; a missing one is a Java NPE (0.1.4 on a server: no Shout XP). Kahlua's
+	-- MethodCaller logs exceptions from Java calls and returns, so pcall never sees them: check first.
+	if xp > 0 then F.safeAddXp(player, Perks.Shout, xp) end
+	if str > 0 then F.safeAddXp(player, Perks.Strength, str) end
 	return xp, str
+end
+
+F.xpFailLogged = {}
+-- false (and one log line per perk) when vanilla AddXP would throw; true after giving the XP
+function F.safeAddXp(player, perk, amount)
+	local so = getSandboxOptions()
+	local tog = so and so:getOptionByName("MultiplierConfig.GlobalToggle")
+	if tog and tog:getValue() == false then
+		local id = perk:getId()
+		if not so:getOptionByName("MultiplierConfig." .. id) then
+			if not F.xpFailLogged[id] then
+				F.xpFailLogged[id] = true
+				F.log("no sandbox option MultiplierConfig." .. id .. " (per-skill XP multipliers): XP skipped")
+			end
+			return false
+		end
+	end
+	addXp(player, perk, amount)
+	return true
 end
 
 ------------------------------------------------------------------------
